@@ -4,6 +4,7 @@ namespace M3Team\SlackLogger;
 
 use Illuminate\Support\Facades\Http;
 use Monolog\Handler\AbstractProcessingHandler;
+use Monolog\Level;
 use Monolog\Logger;
 use Monolog\LogRecord;
 
@@ -11,7 +12,10 @@ class SlackLogger
 {
     public function __invoke(array $config): Logger
     {
-        $handler = new class extends AbstractProcessingHandler {
+        $level = isset($config['level'])
+            ? Level::fromName(str($config['level'])->upper()->toString())
+            : Level::Error;
+        $handler = new class($level) extends AbstractProcessingHandler {
             protected function write(LogRecord $record): void
             {
                 $enabled = config('slack-logger.enabled');
